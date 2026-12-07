@@ -100,7 +100,7 @@ textarea.code{width:100%;min-height:520px;font-family:Consolas,Menlo,monospace;f
 <div id="appView" class="hidden">
   <header class="top"><div class="in">
     <img src="../logo.png" alt=""><b>한국파크골프협회 관리자</b><span class="sp"></span>
-    <a href="../" target="_blank" rel="noopener">사이트 보기 ↗</a><button id="logoutBtn" type="button">로그아웃</button>
+    <a href="../" target="_blank" rel="noopener">사이트 보기 ↗</a><button id="copyKeyBtn" type="button" title="다른 PC에서 로그인할 때 붙여넣을 관리자 키를 복사합니다">관리자 키 복사</button><button id="logoutBtn" type="button">로그아웃</button>
   </div></header>
   <div class="wrap">
     <nav class="tabs" id="tabs">
@@ -212,6 +212,10 @@ function login(t,keep){token=t;$('loginMsg').className='msg';$('loginMsg').textC
     (keep?localStorage:sessionStorage).setItem('kpg_admin_key',t);$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');init()})
   .catch(function(e){token=null;localStorage.removeItem('kpg_admin_key');sessionStorage.removeItem('kpg_admin_key');$('loginMsg').className='msg err';$('loginMsg').textContent=e.status===403?'이 키에는 수정 권한이 없습니다. (Contents : Read and write 필요)':'관리자 키를 확인해 주세요.'})}
 $('loginForm').addEventListener('submit',function(e){e.preventDefault();var v=$('tk').value.trim();if(v)login(v,$('keep').checked)});
+$('copyKeyBtn').onclick=function(){if(!token)return;
+  function ok(){toast('관리자 키를 복사했습니다. 다른 PC의 관리자 로그인 칸에 붙여넣으세요. 메신저·메모에 남기지 마세요.','ok')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(token).then(ok,fallback)}else fallback();
+  function fallback(){var ta=document.createElement('textarea');ta.value=token;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();r?ok():toast('복사하지 못했습니다. 브라우저 권한을 확인해 주세요.','err')}};
 $('logoutBtn').onclick=function(){localStorage.removeItem('kpg_admin_key');sessionStorage.removeItem('kpg_admin_key');location.reload()};
 var saved=localStorage.getItem('kpg_admin_key')||sessionStorage.getItem('kpg_admin_key');if(saved)login(saved,!!localStorage.getItem('kpg_admin_key'));
 
